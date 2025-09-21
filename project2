@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare - Healthcare Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --background: 0 0% 100%;
+            --foreground: 222.2 84% 4.9%;
+            --primary: 221.2 83.2% 53.3%;
+            --primary-foreground: 210 40% 98%;
+            --secondary: 210 40% 96%;
+            --secondary-foreground: 222.2 84% 4.9%;
+            --muted: 210 40% 96%;
+            --muted-foreground: 215.4 16.3% 46.9%;
+            --accent: 210 40% 96%;
+            --accent-foreground: 222.2 84% 4.9%;
+            --destructive: 0 84.2% 60.2%;
+            --destructive-foreground: 210 40% 98%;
+            --border: 214.3 31.8% 91.4%;
+            --input: 214.3 31.8% 91.4%;
+            --ring: 221.2 83.2% 53.3%;
+            --radius: 0.5rem;
+        }
+
+        .dark {
+            --background: 222.2 84% 4.9%;
+            --foreground: 210 40% 98%;
+            --primary: 217.2 91.2% 59.8%;
+            --primary-foreground: 222.2 84% 4.9%;
+            --secondary: 217.2 32.6% 17.5%;
+            --secondary-foreground: 210 40% 98%;
+            --muted: 217.2 32.6% 17.5%;
+            --muted-foreground: 215 20.2% 65.1%;
+            --accent: 217.2 32.6% 17.5%;
+            --accent-foreground: 210 40% 98%;
+            --destructive: 0 62.8% 30.6%;
+            --destructive-foreground: 210 40% 98%;
+            --border: 217.2 32.6% 17.5%;
+            --input: 217.2 32.6% 17.5%;
+            --ring: 224.3 76.3% 94.1%;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: hsl(var(--background));
+            color: hsl(var(--foreground));
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Header */
+        header {
+            background-color: hsl(var(--primary));
+            color: hsl(var(--primary-foreground));
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: hsl(var(--primary-foreground));
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.2s;
+        }
+
+        nav a:hover {
+            opacity: 0.8;
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: hsl(var(--primary));
+            color: hsl(var(--primary-foreground));
+        }
+
+        .btn-secondary {
+            background-color: hsl(var(--secondary));
+            color: hsl(var(--secondary-foreground));
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            padding: 2rem 0;
+        }
+
+        .dashboard-header {
+            margin-bottom: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: hsl(var(--background));
+            border: 1px solid hsl(var(--border));
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 0.875rem;
+            color: hsl(var(--muted-foreground));
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background-color: hsl(var(--background));
+            border: 1px solid hsl(var(--border));
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-card h2 {
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+        }
+
+        /* Forms */
+        .form-section {
+            padding: 2rem 0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-card {
+            background-color: hsl(var(--background));
+            border: 1px solid hsl(var(--border));
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .form-card h2 {
+            margin-bottom: 1.5rem;
+            font-size: 1.25rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid hsl(var(--input));
+            border-radius: var(--radius);
+            background-color: hsl(var(--background));
+            color: hsl(var(--foreground));
+        }
+
+        /* Tables */
+        .table-section {
+            padding: 2rem 0;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid hsl(var(--border));
+        }
+
+        th {
+            background-color: hsl(var(--muted));
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: hsl(var(--accent));
+        }
+
+        /* Role-specific sections */
+        .role-section {
+            display: none;
+            padding: 2rem 0;
+        }
+
+        .role-section.active {
+            display: block;
+        }
+
+        /* Footer */
+        footer {
+            background-color: hsl(var(--muted));
+            padding: 2rem 0;
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            nav ul {
+                gap: 1rem;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        /* Utilities */
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-2 {
+            margin-top: 2rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-hospital"></i>
+                    <span>MediCare</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" onclick="showSection('dashboard')">Dashboard</a></li>
+                        <li><a href="#" onclick="showSection('admin-section')">Admin</a></li>
+                        <li><a href="#" onclick="showSection('doctor-section')">Doctor</a></li>
+                        <li><a href="#" onclick="showSection('patient-section')">Patient</a></li>
+                    </ul>
+                </nav>
+                <div class="user-actions">
+                    <button class="btn btn-secondary" onclick="toggleTheme()">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-user"></i>
+                        Login
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="dashboard role-section active">
+            <div class="dashboard-header">
+                <h1>Healthcare Management Dashboard</h1>
+                <p>Welcome to MediCare Health System</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Patients</h3>
+                    <div class="value">1,258</div>
+                    <p><i class="fas fa-arrow-up" style="color: green;"></i> 12% from last month</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Today's Appointments</h3>
+                    <div class="value">42</div>
+                    <p>8 confirmed, 3 pending</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Available Doctors</h3>
+                    <div class="value">24</div>
+                    <p>18 currently on duty</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Revenue This Month</h3>
+                    <div class="value">$86,420</div>
+                    <p><i class="fas fa-arrow-up" style="color: green;"></i> 8.5% from last month</p>
+                </div>
+            </div>
+
+            <div class="chart-grid">
+                <div class="chart-card">
+                    <h2>Appointment Statistics</h2>
+                    <canvas id="appointmentChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h2>Patient Distribution</h2>
+                    <canvas id="patientChart"></canvas>
+                </div>
+            </div>
+
+            <div class="table-section">
+                <h2>Recent Appointments</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Date & Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>John Doe</td>
+                                <td>Dr. Sarah Johnson</td>
+                                <td>May 15, 2023 - 10:30 AM</td>
+                                <td><span style="color: green;">Confirmed</span></td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-primary"><i class="fas fa-edit"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Mary Smith</td>
+                                <td>Dr. Robert Brown</td>
+                                <td>May 15, 2023 - 2:15 PM</td>
+                                <td><span style="color: orange;">Pending</span></td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-primary"><i class="fas fa-edit"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>David Wilson</td>
+                                <td>Dr. Emily Chen</td>
+                                <td>May 16, 2023 - 9:00 AM</td>
+                                <td><span style="color: green;">Confirmed</span></td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-primary"><i class="fas fa-edit"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Section -->
+        <section id="admin-section" class="role-section">
+            <div class="dashboard-header">
+                <h1>Admin Management</h1>
+                <p>Manage users, doctors, patients, appointments, and reports</p>
+            </div>
+
+            <div class="form-section">
+                <div class="form-grid">
+                    <div class="form-card">
+                        <h2>Add New User</h2>
+                        <div class="form-group">
+                            <label for="user-name">Full Name</label>
+                            <input type="text" id="user-name" class="form-control" placeholder="Enter full name">
+                        </div>
+                        <div class="form-group">
+                            <label for="user-email">Email</label>
+                            <input type="email" id="user-email" class="form-control" placeholder="Enter email">
+                        </div>
+                        <div class="form-group">
+                            <label for="user-role">Role</label>
+                            <select id="user-role" class="form-control">
+                                <option value="">Select role</option>
+                                <option value="admin">Administrator</option>
+                                <option value="doctor">Doctor</option>
+                                <option value="patient">Patient</option>
+                                <option value="staff">Staff</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary">Add User</button>
+                    </div>
+
+                    <div class="form-card">
+                        <h2>Generate Reports</h2>
+                        <div class="form-group">
+                            <label for="report-type">Report Type</label>
+                            <select id="report-type" class="form-control">
+                                <option value="">Select report type</option>
+                                <option value="appointments">Appointments Report</option>
+                                <option value="patients">Patient Statistics</option>
+                                <option value="revenue">Revenue Report</option>
+                                <option value="inventory">Inventory Report</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="date-range">Date Range</label>
+                            <input type="text" id="date-range" class="form-control" placeholder="Select date range">
+                        </div>
+                        <button class="btn btn-primary">Generate Report</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-section">
+                <h2>User Management</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Admin User</td>
+                                <td>admin@medicare.com</td>
+                                <td>Administrator</td>
+                                <td><span style="color: green;">Active</span></td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-primary"><i class="fas fa-edit"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Dr. Sarah Johnson</td>
+                                <td>s.johnson@medicare.com</td>
+                                <td>Doctor</td>
+                                <td><span style="color: green;">Active</span></td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-primary"><i class="fas fa-edit"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>John Doe</td>
+                                <td>john.doe@example.com</td>
+                                <td>Patient</td>
+                                <td><span style="color: green;">Active</span></td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-primary"><i class="fas fa-edit"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Doctor Section -->
+        <section id="doctor-section" class="role-section">
+            <div class="dashboard-header">
+                <h1>Doctor Portal</h1>
+                <p>View and update patient records, manage appointments</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>My Appointments Today</h3>
+                    <div class="value">8</div>
+                    <p>5 completed, 3 upcoming</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Patients This Week</h3>
+                    <div class="value">24</div>
+                    <p>12 follow-ups, 12 new</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Prescriptions</h3>
+                    <div class="value">18</div>
+                    <p>4 pending renewals</p>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="form-grid">
+                    <div class="form-card">
+                        <h2>Patient Records</h2>
+                        <div class="form-group">
+                            <label for="patient-search">Search Patient</label>
+                            <input type="text" id="patient-search" class="form-control" placeholder="Search by name or ID">
+                        </div>
+                        <div class="form-group">
+                            <label for="patient-notes">Medical Notes</label>
+                            <textarea id="patient-notes" class="form-control" rows="4" placeholder="Enter medical notes"></textarea>
+                        </div>
+                        <button class="btn btn-primary">Update Record</button>
+                    </div>
+
+                    <div class="form-card">
+                        <h2>Prescription Management</h2>
+                        <div class="form-group">
+                            <label for="prescription-patient">Patient</label>
+                            <select id="prescription-patient" class="form-control">
+                                <option value="">Select patient</option>
+                                <option value="1">John Doe</option>
+                                <option value="2">Mary Smith</option>
+                                <option value="3">David Wilson</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="prescription-medication">Medication</label>
+                            <input type="text" id="prescription-medication" class="form-control" placeholder="Enter medication">
+                        </div>
+                        <div class="form-group">
+                            <label for="prescription-dosage">Dosage</label>
+                            <input type="text" id="prescription-dosage" class="form-control" placeholder="Enter dosage">
+                        </div>
+                        <button class="btn btn-primary">Create Prescription</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-section">
+                <h2>Today's Appointments</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Patient</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>9:00 AM</td>
+                                <td>John Doe</td>
+                                <td>Regular Checkup</td>
+                                <td><span style="color: green;">Completed</span></td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-primary"><i class="fas fa-edit"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>10:30 AM</td>
+                                <td>Mary Smith</td>
+                                <td>Follow-up</td>
+                                <td><span style="color: orange;">In Progress</span></td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-primary"><i class="fas fa-edit"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2:00 PM</td>
+                                <td>David Wilson</td>
+                                <td>Consultation</td>
+                                <td><span style="color: blue;">Scheduled</span></td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-primary"><i class="fas fa-edit"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Patient Section -->
+        <section id="patient-section" class="role-section">
+            <div class="dashboard-header">
+                <h1>Patient Portal</h1>
+                <p>Register, book appointments, view medical history</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Upcoming Appointments</h3>
+                    <div class="value">2</div>
+                    <p>Next: May 20, 2023</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Prescriptions</h3>
+                    <div class="value">3</div>
+                    <p>1 needs renewal</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Medical Records</h3>
+                    <div class="value">12</div>
+                    <p>Last update: May 5, 2023</p>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="form-grid">
+                    <div class="form-card">
+                        <h2>Book Appointment</h2>
+                        <div class="form-group">
+                            <label for="appointment-doctor">Select Doctor</label>
+                            <select id="appointment-doctor" class="form-control">
+                                <option value="">Choose a doctor</option>
+                                <option value="1">Dr. Sarah Johnson - Cardiology</option>
+                                <option value="2">Dr. Robert Brown - Neurology</option>
+                                <option value="3">Dr. Emily Chen - Pediatrics</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="appointment-date">Date</label>
+                            <input type="date" id="appointment-date" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="appointment-time">Time</label>
+                            <select id="appointment-time" class="form-control">
+                                <option value="">Select time</option>
+                                <option value="9:00">9:00 AM</option>
+                                <option value="10:00">10:00 AM</option>
+                                <option value="11:00">11:00 AM</option>
+                                <option value="2:00">2:00 PM</option>
+                                <option value="3:00">3:00 PM</option>
+                                <option value="4:00">4:00 PM</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="appointment-reason">Reason</label>
+                            <textarea id="appointment-reason" class="form-control" rows="3" placeholder="Brief reason for appointment"></textarea>
+                        </div>
+                        <button class="btn btn-primary">Book Appointment</button>
+                    </div>
+
+                    <div class="form-card">
+                        <h2>Medical History</h2>
+                        <div class="form-group">
+                            <label for="medical-condition">Medical Condition</label>
+                            <input type="text" id="medical-condition" class="form-control" placeholder="Condition">
+                        </div>
+                        <div class="form-group">
+                            <label for="diagnosis-date">Diagnosis Date</label>
+                            <input type="date" id="diagnosis-date" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="treatment">Treatment</label>
+                            <textarea id="treatment" class="form-control" rows="3" placeholder="Treatment details"></textarea>
+                        </div>
+                        <button class="btn btn-primary">Add to History</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-section">
+                <h2>Appointment History</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Doctor</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>May 5, 2023</td>
+                                <td>Dr. Sarah Johnson</td>
+                                <td>Regular Checkup</td>
+                                <td><span style="color: green;">Completed</span></td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-eye"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>April 15, 2023</td>
+                                <td>Dr. Robert Brown</td>
+                                <td>Consultation</td>
+                                <td><span style="color: green;">Completed</span></td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-eye"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>March 28, 2023</td>
+                                <td>Dr. Emily Chen</td>
+                                <td>Follow-up</td>
+                                <td><span style="color: green;">Completed</span></td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-eye"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 MediCare Health Management System. All rights reserved.</p>
+            <p>Privacy Policy | Terms of Service | Contact Us</p>
+        </div>
+    </footer>
+
+    <script>
+        // Toggle between sections
+        function showSection(sectionId) {
+            document.querySelectorAll('.role-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        // Toggle theme
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+        }
+
+        // Initialize charts
+        document.addEventListener('DOMContentLoaded', function() {
+            // Appointment statistics chart
+            const appointmentCtx = document.getElementById('appointmentChart').getContext('2d');
+            const appointmentChart = new Chart(appointmentCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Appointments',
+                        data: [120, 150, 180, 220, 210, 240],
+                        backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Patient distribution chart
+            const patientCtx = document.getElementById('patientChart').getContext('2d');
+            const patientChart = new Chart(patientCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Cardiology', 'Neurology', 'Pediatrics', 'Orthopedics', 'Dermatology'],
+                    datasets: [{
+                        data: [30, 20, 25, 15, 10],
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.5)',
+                            'rgba(54, 162, 235, 0.5)',
+                            'rgba(255, 206, 86, 0.5)',
+                            'rgba(75, 192, 192, 0.5)',
+                            'rgba(153, 102, 255, 0.5)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true
+                }
+            });
+        });
+    </script>
+</body>
+</html>
